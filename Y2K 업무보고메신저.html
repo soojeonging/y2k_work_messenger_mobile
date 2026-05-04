@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>업무 보고 시스템 v2.026</title>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  :root {
+    --sys-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Apple SD Gothic Neo", "Helvetica Neue", "Pretendard", system-ui, sans-serif;
+    --paper: #f6f1e4;
+    --paper-2: #fef9ea;
+    --ink: #2a1f3d;
+    --ink-soft: #5a4a78;
+
+    --pink: #ff7ec5;
+    --pink-soft: #ffd1ea;
+    --pink-deep: #e84aa8;
+
+    --lilac: #c5a8ff;
+    --lilac-soft: #e7d9ff;
+
+    --mint: #b6e985;
+    --mint-soft: #e2f4c4;
+    --mint-deep: #8ec84d;
+
+    --sky: #c8e3ff;
+    --sky-deep: #7fb6f5;
+
+    --peach: #ffc89a;
+    --peach-soft: #ffe1c4;
+
+    --yellow: #fff2a8;
+    --blue: #a8d0ff;
+
+    --shadow: 4px 4px 0 0 var(--ink);
+    --shadow-sm: 2px 2px 0 0 var(--ink);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sys-font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #c8e3ff 0%, #e7f3ff 35%, #f4fbe9 65%, #d3edb0 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M2 2 L2 16 L6 12 L9 19 L12 18 L9 11 L15 11 Z' fill='black' stroke='white' stroke-width='1.2' stroke-linejoin='miter'/></svg>") 2 2, auto;
+  }
+
+  /* ---------- Window chrome ---------- */
+  .window {
+    background: var(--paper-2);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 2.5px solid var(--ink);
+    font-family: var(--sys-font);
+    font-size: 17px;
+    user-select: none;
+  }
+  .titlebar .traffic { display: flex; gap: 6px; }
+  .traffic .dot {
+    width: 12px; height: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+  }
+  .traffic .dot.r { background: #ff8aa1; }
+  .traffic .dot.y { background: #ffd86a; }
+  .traffic .dot.g { background: #8ee3a4; }
+  .titlebar .winbtns { margin-left: auto; display: flex; gap: 4px; font-size: 14px; }
+  .titlebar .winbtns span {
+    width: 22px; height: 18px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--sys-font); font-size: 9px;
+  }
+  .titlebar .title { font-weight: 700; text-transform: lowercase; }
+
+  .tb-pink   { background: linear-gradient(180deg, #ffe1f0, #ffb1d8); }
+  .tb-lilac  { background: linear-gradient(180deg, #efe4ff, #d2bcff); }
+  .tb-mint   { background: linear-gradient(180deg, #e8f7c4, #b6e985); }
+  .tb-peach  { background: linear-gradient(180deg, #ffe9d0, #ffc89a); }
+  .tb-yellow { background: linear-gradient(180deg, #fff7c8, var(--yellow)); }
+  .tb-sky    { background: linear-gradient(180deg, #e0f0ff, var(--sky)); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    font-family: var(--sys-font);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #fff 0%, #f0f0f0 50%, #d8d8d8 100%);
+    border: 2px solid var(--ink);
+    padding: 8px 14px 9px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    transition: transform .05s ease, box-shadow .05s ease;
+    border-radius: 4px;
+  }
+  .btn:hover { background: linear-gradient(180deg, #fff 0%, #fff0f7 100%); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .btn-pink  { background: linear-gradient(180deg, #ffb8dc, var(--pink)); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+  .btn-mint  { background: linear-gradient(180deg, #c8efd6, var(--mint)); }
+  .btn-peach { background: linear-gradient(180deg, #ffd9b8, var(--peach)); }
+  .btn-lilac { background: linear-gradient(180deg, #d8c4ff, var(--lilac)); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+
+  /* ---------- Pixel cursor ---------- */
+  .pixel-cursor {
+    width: 28px; height: 28px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect x='1' y='1' width='1' height='1' fill='black'/><rect x='1' y='2' width='2' height='1' fill='black'/><rect x='1' y='3' width='3' height='1' fill='black'/><rect x='1' y='4' width='4' height='1' fill='black'/><rect x='1' y='5' width='5' height='1' fill='black'/><rect x='1' y='6' width='6' height='1' fill='black'/><rect x='1' y='7' width='7' height='1' fill='black'/><rect x='1' y='8' width='8' height='1' fill='black'/><rect x='1' y='9' width='5' height='1' fill='black'/><rect x='1' y='10' width='3' height='1' fill='black'/><rect x='4' y='10' width='1' height='1' fill='black'/><rect x='5' y='11' width='1' height='1' fill='black'/><rect x='5' y='12' width='1' height='1' fill='black'/><rect x='6' y='13' width='1' height='1' fill='black'/><rect x='2' y='2' width='1' height='1' fill='white'/><rect x='2' y='3' width='2' height='1' fill='white'/><rect x='2' y='4' width='3' height='1' fill='white'/><rect x='2' y='5' width='4' height='1' fill='white'/><rect x='2' y='6' width='5' height='1' fill='white'/><rect x='2' y='7' width='6' height='1' fill='white'/><rect x='2' y='8' width='5' height='1' fill='white'/><rect x='2' y='9' width='3' height='1' fill='white'/></svg>") no-repeat center / contain;
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes pop {
+    0%   { transform: scale(.6) translateY(6px); opacity: 0; }
+    60%  { transform: scale(1.04) translateY(0);  opacity: 1; }
+    100% { transform: scale(1) translateY(0);     opacity: 1; }
+  }
+  @keyframes stamp-in {
+    0%   { transform: scale(2.4) rotate(-30deg); opacity: 0; }
+    50%  { transform: scale(0.85) rotate(-12deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+  }
+  @keyframes confetti-fall {
+    0%   { transform: translateY(-30px) rotate(0); opacity: 1; }
+    100% { transform: translateY(120vh) rotate(720deg); opacity: 0.8; }
+  }
+  @keyframes typing-bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40%           { transform: translateY(-6px); opacity: 1; }
+  }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---------- CRT overlay ---------- */
+  .crt-overlay {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0) 0px, rgba(255,255,255,0) 2px,
+      rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px
+    );
+    mix-blend-mode: multiply;
+    border-radius: 12px;
+  }
+
+  /* ---------- Scrollbar ---------- */
+  .chat-scroll::-webkit-scrollbar { width: 14px; }
+  .chat-scroll::-webkit-scrollbar-track { background: var(--lilac-soft); border-left: 2px solid var(--ink); }
+  .chat-scroll::-webkit-scrollbar-thumb { background: var(--pink); border: 2px solid var(--ink); border-radius: 0; }
+
+  /* ---------- App layout ---------- */
+  .app-stage {
+    min-height: 100vh;
+    padding: 24px 16px 56px; /* bottom: taskbar 38px + 18px gap */
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px;
+  }
+  .app-frame {
+    height: min(680px, calc(100vh - 130px));
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .app-tabs {
+    display: flex; gap: 6px; align-items: center;
+    padding: 7px 12px;
+    border-bottom: 2.5px solid var(--ink);
+    background: var(--paper-2);
+    flex-shrink: 0;
+  }
+  .app-content {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: 1fr;
+    overflow: hidden;
+    flex: 1; min-height: 0;
+  }
+
+  /* --- Mobile (sidebar hidden, window floats same as desktop) --- */
+  @media (max-width: 640px) {
+    .app-content { grid-template-columns: 1fr; }
+    .app-content .sidebar { display: none; }
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    border-right: 2.5px solid var(--ink);
+    background: linear-gradient(180deg, #ecf6ff 0%, #f4fde6 100%);
+    display: flex; flex-direction: column;
+  }
+  .sidebar h3 {
+    font-family: var(--sys-font);
+    font-size: 12px;
+    margin: 14px 14px 6px;
+    color: var(--ink-soft);
+  }
+  .contact {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1.5px dashed rgba(42,31,61,0.2);
+    cursor: pointer; font-size: 12px;
+    transition: background .12s;
+  }
+  .contact:hover { background: rgba(255,126,197,0.12); }
+  .contact.active { background: var(--pink-soft); border-left: 4px solid var(--pink-deep); }
+  .avatar {
+    width: 36px; height: 36px;
+    border: 2px solid var(--ink); border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .contact .meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .contact .name { font-weight: 400; font-size: 15px; font-family: var(--sys-font); }
+  .contact .preview {
+    font-size: 12px; font-family: var(--sys-font); color: var(--ink-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .contact .badge {
+    background: var(--pink-deep); color: white;
+    font-family: var(--sys-font); font-size: 11px;
+    padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--ink);
+  }
+  .status-online {
+    width: 9px; height: 9px;
+    background: #6fdc8c; border: 1.5px solid var(--ink); border-radius: 999px;
+    box-shadow: 0 0 6px #6fdc8c;
+  }
+  .mood-panel {
+    margin: auto 12px 14px;
+    background: var(--lilac-soft); border: 2px solid var(--ink);
+    border-radius: 10px; padding: 8px 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .mood-panel .row { display: flex; align-items: center; gap: 8px; }
+  .mood-panel .nm { font-weight: 400; font-size: 16px; font-family: var(--sys-font); }
+  .mood-panel .st { font-size: 12px; color: var(--ink-soft); font-family: var(--sys-font); }
+
+  /* ---------- Chat panel ---------- */
+  .chat-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: #fcfff5; }
+  .chat-header {
+    padding: 11px 18px;
+    background: linear-gradient(180deg, #e0f0ff 0%, var(--sky) 100%);
+    border-bottom: 2.5px solid var(--ink);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-header .title-info { display: flex; flex-direction: column; }
+  .chat-header .title-info b { font-size: 20px; font-family: var(--sys-font); font-weight: 400; }
+  .chat-header .title-info small { font-family: var(--sys-font); font-size: 13px; color: var(--ink-soft); }
+  .chat-header .actions { margin-left: auto; display: flex; gap: 6px; }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border: 2px solid var(--ink); background: #fff;
+    border-radius: 6px; display: grid; place-items: center;
+    cursor: pointer; font-size: 17px; line-height: 1;
+  }
+  .icon-btn:hover { background: var(--yellow); }
+
+  .chat-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 18px 18px 8px;
+    display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(180deg, #fafff0 0%, #f4fde6 100%);
+  }
+  .day-divider {
+    align-self: center;
+    font-family: var(--sys-font); font-size: 14px; color: var(--ink-soft);
+    background: var(--paper-2); padding: 2px 12px;
+    border: 1.5px dashed var(--ink-soft); border-radius: 999px; margin: 6px 0;
+  }
+  .msg-row { display: flex; gap: 8px; align-items: flex-end; max-width: 78%; animation: pop .25s ease-out both; }
+  .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-row .bubble-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .msg-row.me .bubble-wrap { align-items: flex-end; }
+  .msg-author { font-size: 14px; color: var(--ink); font-family: var(--sys-font); font-weight: 400; padding: 0 4px; }
+  .msg-meta {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .msg-meta.end { justify-content: flex-end; }
+
+  .bubble {
+    padding: 12px 18px; border: 2.5px solid var(--ink);
+    font-family: var(--sys-font); border-radius: 24px;
+    font-size: 17px; line-height: 1.35;
+    max-width: 100%; word-break: break-word;
+    box-shadow: 2px 2px 0 var(--ink); letter-spacing: 0.2px;
+  }
+  .bubble.boss { background: linear-gradient(180deg, #d8f0a8, var(--mint)); border-bottom-left-radius: 6px; }
+  .bubble.me   { background: linear-gradient(180deg, #ffd6f0, var(--pink)); color: var(--ink); border-bottom-right-radius: 6px; }
+  .bubble.report {
+    background: var(--mint-soft); border: 2px solid var(--ink);
+    border-radius: 8px; box-shadow: 3px 3px 0 var(--ink);
+    padding: 0; overflow: hidden; width: 100%; max-width: 360px;
+  }
+  .bubble.report .rh {
+    background: linear-gradient(180deg, #d4eb8a, var(--mint-deep));
+    color: #fff; text-shadow: 1px 1px 0 rgba(42,31,61,0.5);
+    padding: 8px 12px; font-family: var(--sys-font); font-size: 15px;
+    border-bottom: 2px solid var(--ink);
+    display: flex; justify-content: space-between;
+  }
+  .bubble.report ul { margin: 0; padding: 8px 14px 12px 28px; }
+  .bubble.report li { margin: 5px 0; font-size: 15px; font-family: var(--sys-font); }
+
+  .timestamp { font-size: 12px; color: var(--ink-soft); font-weight: 400; font-family: var(--sys-font); padding: 0 4px; }
+  .read-flag  { font-family: var(--sys-font); font-size: 9px; color: var(--pink-deep); padding: 0 4px; }
+
+  .avatar-sm {
+    width: 30px; height: 30px; font-size: 13px;
+    border: 2px solid var(--ink); border-radius: 8px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--peach-soft);
+  }
+
+  .typing { display: inline-flex; gap: 4px; align-items: center; padding: 12px 16px; }
+  .typing i {
+    width: 8px; height: 8px; background: var(--ink-soft);
+    border-radius: 999px; display: inline-block;
+    animation: typing-bounce 1.2s infinite;
+  }
+  .typing i:nth-child(2) { animation-delay: .15s; }
+  .typing i:nth-child(3) { animation-delay: .3s; }
+
+  /* ---------- Composer ---------- */
+  .composer {
+    border-top: 2.5px solid var(--ink);
+    background: linear-gradient(180deg, #fff, #f7eaff);
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .composer .toolbar {
+    display: flex; gap: 6px; align-items: center;
+    font-family: var(--sys-font); font-size: 12px; color: var(--ink-soft);
+  }
+  .tab-pill {
+    border: 2px solid var(--ink); background: #fff;
+    padding: 5px 11px; border-radius: 999px;
+    cursor: pointer; font-family: var(--sys-font); font-size: 12px;
+  }
+  .tab-pill.active { background: var(--pink); color: #fff; text-shadow: 1px 1px 0 var(--ink); }
+  .composer-row { display: flex; gap: 8px; align-items: flex-end; }
+  .composer textarea {
+    flex: 1; border: 2.5px solid var(--ink); border-radius: 14px;
+    padding: 10px 14px; font-family: var(--sys-font); font-size: 16px;
+    background: #fff; resize: none; min-height: 44px; max-height: 120px;
+    outline: none; color: var(--ink);
+  }
+  .composer textarea:focus { box-shadow: 0 0 0 3px var(--lilac-soft); }
+
+  .report-builder {
+    background: var(--mint-soft); border: 2px solid var(--ink);
+    border-radius: 10px; padding: 10px;
+  }
+  .report-builder header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .report-builder header b { font-family: var(--sys-font); font-weight: 400; font-size: 17px; }
+  .todo-item {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1.5px solid var(--ink);
+    border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;
+  }
+  .todo-item input[type="text"] {
+    flex: 1; border: none; outline: none;
+    font-family: var(--sys-font); font-size: 15px; background: transparent;
+  }
+  .check {
+    width: 18px; height: 18px;
+    border: 2px solid var(--ink); background: #fff;
+    border-radius: 4px; display: grid; place-items: center;
+    cursor: pointer; flex-shrink: 0;
+    font-family: var(--sys-font); font-size: 9px; color: var(--pink-deep);
+  }
+  .check.on { background: var(--pink-soft); }
+  .x-btn {
+    border: none; background: none; cursor: pointer;
+    font-family: var(--sys-font); font-size: 9px; color: var(--ink-soft);
+  }
+  .x-btn:hover { color: var(--pink-deep); }
+
+  /* ---------- Quick replies ---------- */
+  .quick-reply { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 4px; }
+  .quick-reply button {
+    border: 2.5px solid var(--ink); background: #fff;
+    border-radius: 999px; padding: 6px 14px;
+    font-family: var(--sys-font); font-size: 14px; font-weight: 600;
+    cursor: pointer; box-shadow: 2px 2px 0 var(--ink); transition: transform .05s;
+  }
+  .quick-reply button:hover  { background: var(--pink-soft); }
+  .quick-reply button:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,126,197,0.15) 0 12px, rgba(197,168,255,0.15) 12px 24px), rgba(42,31,61,0.5);
+    display: grid; place-items: center;
+    z-index: 50; animation: fadein .2s;
+  }
+  .modal {
+    width: min(440px, 92vw);
+    background: var(--paper-2); border: 2.5px solid var(--ink);
+    border-radius: 14px; box-shadow: 8px 8px 0 var(--ink);
+    overflow: hidden; position: relative;
+  }
+  .stamp {
+    margin: 24px auto 14px; width: 200px; height: 200px;
+    border: 6px double var(--pink-deep); border-radius: 999px;
+    display: grid; place-items: center;
+    color: var(--pink-deep); text-align: center;
+    animation: stamp-in .6s cubic-bezier(.2,1.4,.6,1) both;
+    font-family: var(--sys-font); background: rgba(255,255,255,0.5);
+  }
+  .stamp .big { font-size: 40px; font-weight: 700; line-height: 1; }
+  .stamp .sm  { font-family: var(--sys-font); font-size: 14px; margin-top: 6px; letter-spacing: 1px; }
+  .confetti {
+    position: fixed; top: -20px; width: 10px; height: 14px;
+    z-index: 60; pointer-events: none;
+    animation: confetti-fall 2.4s linear forwards;
+  }
+
+  /* ---------- Settings modal ---------- */
+  .settings-field {
+    flex: 1; border: 2px solid var(--ink); border-radius: 6px;
+    padding: 8px 10px; font-family: var(--sys-font); font-size: 15px;
+    background: #fff; outline: none; color: var(--ink);
+  }
+  .settings-emoji {
+    width: 52px; border: 2px solid var(--ink); border-radius: 6px;
+    padding: 6px; text-align: center; font-family: var(--sys-font);
+    font-size: 22px; background: #fff; outline: none; flex-shrink: 0;
+  }
+
+  /* ---------- Calendar ---------- */
+  .cal-wrap { flex: 1; overflow-y: auto; padding: 18px 20px; background: linear-gradient(180deg, #fafff0, #f4fde6); }
+  .cal-nav  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-title { font-family: var(--sys-font); font-size: 20px; font-weight: 700; }
+  .cal-grid  { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-dow   { text-align: center; font-family: var(--sys-font); font-size: 11px; color: var(--ink-soft); padding: 3px 0; }
+  .cal-dow.sun { color: var(--pink-deep); }
+  .cal-cell {
+    border: 2px solid var(--ink); border-radius: 8px; padding: 6px 4px;
+    text-align: center; background: #fff; min-height: 58px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .cal-cell.empty    { border: none; box-shadow: none; background: transparent; }
+  .cal-cell.today    { border-color: var(--pink-deep); border-width: 2.5px; background: var(--pink-soft); }
+  .cal-cell.done-all { background: linear-gradient(180deg, #d8f0a8, var(--mint)); }
+  .cal-cell.done-part{ background: linear-gradient(180deg, #fff7c8, var(--yellow)); }
+  .cal-day-num { font-family: var(--sys-font); font-size: 14px; }
+  .cal-cell.today .cal-day-num { font-weight: 700; color: var(--pink-deep); }
+  .cal-stat { font-family: var(--sys-font); font-size: 9px; color: var(--ink-soft); }
+  .cal-icon { font-size: 12px; line-height: 1; }
+  .cal-legend {
+    display: flex; gap: 12px; margin-top: 14px;
+    font-family: var(--sys-font); font-size: 11px; color: var(--ink-soft); flex-wrap: wrap;
+  }
+  .cal-legend-item { display: flex; align-items: center; gap: 4px; }
+  .cal-legend-swatch {
+    width: 12px; height: 12px;
+    border-radius: 2px; display: inline-block; flex-shrink: 0;
+  }
+
+  /* ---------- Taskbar ---------- */
+  .taskbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 38px;
+    background: linear-gradient(180deg, #f0e4ff, #d6c4ff);
+    border-top: 2.5px solid var(--ink);
+    display: flex; align-items: center; padding: 0 8px; gap: 8px;
+    font-family: var(--sys-font); font-size: 9px; z-index: 5;
+  }
+  .start-btn {
+    background: linear-gradient(180deg, #fff 0%, #ffd1ea 60%, #ff7ec5 100%);
+    border: 2px solid var(--ink); border-radius: 6px;
+    padding: 6px 12px 6px 8px; box-shadow: 2px 2px 0 var(--ink);
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink);
+  }
+  .task-pill {
+    background: #fff; border: 1.5px solid var(--ink); border-radius: 4px;
+    padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .task-pill.active { background: var(--pink-soft); }
+  .clock {
+    margin-left: auto; background: #fff;
+    border: 1.5px solid var(--ink); padding: 4px 8px;
+    border-radius: 4px; font-family: var(--sys-font); font-size: 12px;
+  }
+
+  /* ---------- Utilities ---------- */
+  .heart-folder-wrap {
+    padding-top: 12px; /* room for the folder tab */
+  }
+  .heart-folder {
+    width: 60px; height: 48px;
+    background: linear-gradient(180deg, #ffafd6, #ff7ec5);
+    border: 2.5px solid var(--ink); border-radius: 4px 12px 8px 8px;
+    position: relative; display: grid; place-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .heart-folder::before {
+    content: ''; position: absolute; top: -10px; left: -2px;
+    width: 28px; height: 12px; background: #ffafd6;
+    border: 2.5px solid var(--ink); border-bottom: none; border-radius: 4px 8px 0 0;
+  }
+  .ascii-bar  { font-family: var(--sys-font); font-size: 11px; color: var(--ink-soft); letter-spacing: 1px; }
+  .small-cap  { font-family: var(--sys-font); font-size: 9px; color: var(--ink-soft); letter-spacing: 0.5px; }
+  .placeholder-img {
+    background: repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0 6px, transparent 6px 12px), var(--paper);
+    border: 2px dashed var(--ink-soft); color: var(--ink-soft);
+    display: grid; place-items: center;
+    font-family: var(--sys-font); font-size: 9px;
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size: 10px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+    width:22px;height:22px;border-radius:6px;cursor:default;font-size: 11px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;min-height:0;
+    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .twk-body::-webkit-scrollbar{width:8px}
+  .twk-body::-webkit-scrollbar-track{background:transparent;margin:2px}
+  .twk-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;
+    border:2px solid transparent;background-clip:content-box}
+  .twk-body::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.25);
+    border:2px solid transparent;background-clip:content-box}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;
+    color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+  .twk-sect{font-size: 9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-field{appearance:none;width:100%;height:26px;padding:0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;
+    background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+  select.twk-field{padding-right:22px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;
+    border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+    width:14px;height:14px;border-radius:50%;background:#fff;
+    border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+    background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;
+    background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;
+    background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);
+    transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+  .twk-seg.dragging .twk-seg-thumb{transition:none}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;
+    background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;
+    border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;overflow-wrap:anywhere}
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+  .twk-swatch{appearance:none;-webkit-appearance:none;width:56px;height:22px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:6px;padding:0;cursor:default;
+    background:transparent;flex-shrink:0}
+  .twk-swatch::-webkit-color-swatch-wrapper{padding:0}
+  .twk-swatch::-webkit-color-swatch{border:0;border-radius:5.5px}
+  .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
+      ? keyOrEdits : { [keyOrEdits]: val };
+    setValues((prev) => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+  const PAD = 16;
+
+  const clampToViewport = React.useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxRight  = Math.max(PAD, window.innerWidth  - w - PAD);
+    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+    offsetRef.current = {
+      x: Math.min(maxRight,  Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right  = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', clampToViewport);
+      return () => window.removeEventListener('resize', clampToViewport);
+    }
+    const ro = new ResizeObserver(clampToViewport);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [open, clampToViewport]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const t = e?.data?.type;
+      if (t === '__activate_edit_mode')   setOpen(true);
+      else if (t === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  };
+
+  const onDragStart = (e) => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight  = window.innerWidth  - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = (ev) => {
+      offsetRef.current = {
+        x: startRight  - (ev.clientX - sx),
+        y: startBottom - (ev.clientY - sy),
+      };
+      clampToViewport();
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" data-noncommentable=""
+           style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" aria-label="Close tweaks"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">{children}</div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ label, children }) {
+  return (
+    <>
+      <div className="twk-sect">{label}</div>
+      {children}
+    </>
+  );
+}
+
+function TweakRow({ label, value, children, inline = false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl">
+        <span>{label}</span>
+        {value != null && <span className="twk-val">{value}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit = '', onChange }) {
+  return (
+    <TweakRow label={label} value={`${value}${unit}`}>
+      <input type="range" className="twk-slider" min={min} max={max} step={step}
+             value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </TweakRow>
+  );
+}
+
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
+              role="switch" aria-checked={!!value}
+              onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+
+function TweakRadio({ label, value, options, onChange }) {
+  const trackRef = React.useRef(null);
+  const [dragging, setDragging] = React.useState(false);
+  const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
+  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const n = opts.length;
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+
+  const segAt = (clientX) => {
+    const r = trackRef.current.getBoundingClientRect();
+    const inner = r.width - 4;
+    const i = Math.floor(((clientX - r.left - 2) / inner) * n);
+    return opts[Math.max(0, Math.min(n - 1, i))].value;
+  };
+
+  const onPointerDown = (e) => {
+    setDragging(true);
+    const v0 = segAt(e.clientX);
+    if (v0 !== valueRef.current) onChange(v0);
+    const move = (ev) => {
+      if (!trackRef.current) return;
+      const v = segAt(ev.clientX);
+      if (v !== valueRef.current) onChange(v);
+    };
+    const up = () => {
+      setDragging(false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  return (
+    <TweakRow label={label}>
+      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown}
+           className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
+        <div className="twk-seg-thumb"
+             style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
+                      width: `calc((100% - 4px) / ${n})` }} />
+        {opts.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakText({ label, value, placeholder, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <input className="twk-field" type="text" value={value} placeholder={placeholder}
+             onChange={(e) => onChange(e.target.value)} />
+    </TweakRow>
+  );
+}
+
+Object.assign(window, { useTweaks, TweaksPanel, TweakSection, TweakRow, TweakSlider, TweakToggle, TweakRadio, TweakText });
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "boss": "차장님",
+  "bossEmoji": "🐰",
+  "myName": "나",
+  "myEmoji": "🌷",
+  "theme": "sky",
+  "scanlines": true,
+  "soundOn": true
+}/*EDITMODE-END*/;
+
+const THEMES = {
+  sky:   { titlebar: "sky"   },
+  pink:  { titlebar: "pink"  },
+  mint:  { titlebar: "mint"  },
+  lilac: { titlebar: "lilac" },
+  peach: { titlebar: "peach" },
+};
+
+// ---- Audio ----
+let audioCtx = null;
+function beep(freq = 600, dur = 0.07, type = "square", vol = 0.05) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+// ---- Helpers ----
+function fmtTime(d = new Date()) {
+  const h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const ap = h < 12 ? "오전" : "오후";
+  return `${ap} ${((h + 11) % 12) + 1}:${m}`;
+}
+function todayKR() {
+  const d = new Date();
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")} (${"일월화수목금토"[d.getDay()]})`;
+}
+function toDateKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+// ---- Static data ----
+const CONTACTS = [
+  { id: "boss", emoji: "🐰", preview: "오늘 보고 기다릴게요~", unread: 1, online: true },
+  { id: "team", emoji: "🌼", name: "디자인팀 단톡방", preview: "[김대리] 점심 모하실?", unread: 3, online: true },
+  { id: "hr",   emoji: "📎", name: "인사팀 봇",  preview: "퇴근 도장 시스템 안내", unread: 0, online: false },
+  { id: "ceo",  emoji: "👑", name: "사장님",     preview: "Re: 휴가 신청서.hwp",   unread: 0, online: false },
+  { id: "mom",  emoji: "💌", name: "엄마",       preview: "밥 먹었니~~~",           unread: 2, online: true },
+];
+
+const QUICK_REPLIES = ["감사합니다! 🙇", "내일 뵙겠습니다~", "넵 행복한 저녁 되세요 ✨"];
+
+// ---- Boss reply scripts ----
+function pickBossReply({ allChecked, doneCount, totalCount }) {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const replies = [];
+
+  replies.push({ delay: 700, text: pick([
+    "잠깐만요, 확인해볼게요 📑",
+    "오호, 보고서 도착했네요!",
+    "어디 봅시다... 📋",
+    "오늘도 수고하셨어요, 볼게요!",
+    "넵, 확인해볼게요~ 잠시만요!",
+  ]) });
+
+  if (totalCount === 0) {
+    replies.push({ delay: 1400, text: pick([
+      "음... 보고 내용이 비어있는데요? ㅎㅎ",
+      "어? 할 일이 없었나요? 😅",
+      "보고서가 백지네요...",
+      "오늘 할 일이 없었던 건가요?",
+    ]) });
+    return replies;
+  }
+
+  if (allChecked) {
+    replies.push({ delay: 1500, text: pick([
+      `오 ${totalCount}개 다 끝내셨네요? 일 잘하시네요 진짜 ✨`,
+      `와 ${totalCount}개 전부 완료! 오늘 최고예요 🎉`,
+      `대박... ${totalCount}개를 다 하셨어요? 👏`,
+      `오늘 풀로 달리셨네요! ${totalCount}개 완벽 완료 ⭐`,
+      `헐 ${totalCount}개 다요?? 진짜 대단해요 🌟`,
+    ]) });
+    replies.push({ delay: 1300, text: pick([
+      "확인했습니다. 수고 많으셨어요!",
+      "정말 고생하셨어요, 완벽한 하루!",
+      "역시 믿고 맡길 수 있어요 💪",
+      "훌륭합니다! 이게 바로 프로죠",
+      "오늘 진짜 열심히 하셨네요 👍",
+    ]) });
+    replies.push({ delay: 1200, text: pick([
+      "오늘은 그만 퇴근하셔도 됩니다 🏠💨",
+      "어서 집에 가세요! 푹 쉬세요 🌙",
+      "퇴근 승인! 오늘은 맘껏 쉬세요 🎈",
+      "고생하셨어요, 어서 퇴근하세요! 🚪",
+      "오늘 수고했으니까 일찍 퇴근해요~ 🏃",
+    ]), final: true });
+
+  } else if (doneCount === 0) {
+    replies.push({ delay: 1500, text: pick([
+      "어... 아직 시작도 안 하셨네요? 😅",
+      "오늘 좀 많이 바쁘셨나요... 😶",
+      "음, 0개 완료네요. 뭔가 있었나요?",
+      "이런... 오늘은 좀 힘드셨나봐요",
+      "오케이, 오늘은 좀 뭔가 있었군요 😮",
+    ]) });
+    replies.push({ delay: 1400, text: pick([
+      "근데 뭐 어쩌겠어요. 내일 마저 합시다.",
+      "내일은 좀 더 힘내봐요!",
+      "가끔 그런 날도 있죠, 뭐 ㅎㅎ",
+      "오늘은 그냥 재충전의 날로 합시다",
+      "뭐 어때요, 내일 두 배로 해요 ㅎㅎ",
+    ]) });
+    replies.push({ delay: 1100, text: pick([
+      "확인! 오늘은 퇴근하세요~ 🌙",
+      "퇴근하고 푹 쉬어요! 🏠",
+      "일단 쉬고 내일 파이팅 💪",
+      "수고하셨어요. 어서 집에 가요 🚪",
+      "오늘은 여기까지, 퇴근해요! 🎈",
+    ]), final: true });
+
+  } else {
+    const ratio = doneCount / totalCount;
+    let reactions, middles;
+    if (ratio >= 0.75) {
+      reactions = [
+        `전체 ${totalCount}개 중 ${doneCount}개 잘하셨어요 👏`,
+        `와 거의 다 하셨네요! ${totalCount}개 중 ${doneCount}개 완료 ✨`,
+        `전체 ${totalCount}개 중 ${doneCount}개면 훌륭하죠! 👍`,
+        `전체 ${totalCount}개 중 ${doneCount}개, 정말 대단해요 💪`,
+        `${totalCount}개 중 ${doneCount}개, 아깝게 아슬아슬! 거의 다 했네요 😄`,
+      ];
+      middles = [
+        "남은 건 내일 마저 하면 되죠 뭐ㅎㅎ",
+        "조금만 더하면 완벽이었는데! 내일 기대해요",
+        "거의 다 왔어요, 내일 마무리해요~",
+        "오늘 정말 열심히 하셨네요!",
+        "한 발짝만 더! 내일도 화이팅이에요",
+      ];
+    } else if (ratio >= 0.4) {
+      reactions = [
+        `전체 ${totalCount}개 중 ${doneCount}개 하셨군요 📋`,
+        `${totalCount}개 중 ${doneCount}개 완료! 절반 정도네요~`,
+        `전체 ${totalCount}개 중 ${doneCount}개 진행하셨어요. 오케이!`,
+        `${totalCount}개 중 ${doneCount}개, 나쁘지 않아요 ㅎㅎ`,
+        `반 왔네요~ ${totalCount}개 중 ${doneCount}개 확인!`,
+      ];
+      middles = [
+        "남은 건 내일 마저 하면 되죠 뭐ㅎㅎ",
+        "반 정도 했으니 내일 나머지 파이팅!",
+        "오늘은 여기까지만, 내일 열심히 해요",
+        "오케이, 내일 나머지 마무리 부탁드려요~",
+        "무리하지 말고 내일 천천히 마저 해요 😊",
+      ];
+    } else {
+      reactions = [
+        `전체 ${totalCount}개 중 ${doneCount}개 하셨네요`,
+        `${totalCount}개 중 ${doneCount}개만 하셨군요... 괜찮으셨어요?`,
+        `전체 ${totalCount}개 중 ${doneCount}개네요. 오늘 힘드셨나요?`,
+        `이런, ${totalCount}개 중 ${doneCount}개에요. 무슨 일 있었어요?`,
+        `${totalCount}개 중 ${doneCount}개... 오늘 많이 바쁘셨군요`,
+      ];
+      middles = [
+        "내일은 좀 더 할 수 있겠죠? 화이팅!",
+        "가끔 그런 날도 있어요, 내일 파이팅!",
+        "무리하지 말고 내일 천천히 마저 해요",
+        "괜찮아요, 내일 더 잘 할 수 있을 거예요 💪",
+        "뭐든 이유가 있었겠죠~ 내일 화이팅!",
+      ];
+    }
+    replies.push({ delay: 1400, text: pick(reactions) });
+    replies.push({ delay: 1300, text: pick(middles) });
+    replies.push({ delay: 1100, text: pick([
+      "수고하셨습니다. 퇴근하세요! 🚪",
+      "오늘도 고생하셨어요. 어서 집에 가요 🏠",
+      "퇴근하고 푹 쉬어요! 내일 또 봐요 🌙",
+      "확인했어요. 어서 퇴근하세요~ 🎈",
+      "오늘은 여기까지! 수고하셨어요 🌟",
+    ]), final: true });
+  }
+  return replies;
+}
+
+// ---- Window component ----
+function Window({ tone = "sky", title, children, withTraffic = false, style }) {
+  return (
+    <div className="window" style={style}>
+      <div className={`titlebar tb-${tone}`}>
+        {withTraffic && (
+          <div className="traffic">
+            <span className="dot r" /><span className="dot y" /><span className="dot g" />
+          </div>
+        )}
+        <span className="title">{title}</span>
+        <div className="winbtns"><span>_</span><span>□</span><span>×</span></div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// ---- Clock ----
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  return <span className="clock">{h}:{m}  ★</span>;
+}
+
+// ---- Sidebar ----
+function Sidebar({ tweaks, activeId, onSelect }) {
+  const list = [
+    { ...CONTACTS[0], name: tweaks.boss, emoji: tweaks.bossEmoji },
+    ...CONTACTS.slice(1),
+  ];
+  return (
+    <aside className="sidebar">
+      <h3>★ 즐겨찾기</h3>
+      {list.slice(0, 2).map(c => (
+        <div key={c.id} className={`contact ${activeId === c.id ? "active" : ""}`} onClick={() => onSelect(c.id)}>
+          <div className="avatar" style={{ background: c.id === "boss" ? "var(--peach-soft)" : "var(--mint-soft)" }}>{c.emoji}</div>
+          <div className="meta">
+            <span className="name">
+              {c.name}
+              {c.online && <span className="status-online" style={{ marginLeft: 6, display: "inline-block", verticalAlign: "middle" }} />}
+            </span>
+            <span className="preview">{c.preview}</span>
+          </div>
+          {c.unread ? <span className="badge">{c.unread}</span> : null}
+        </div>
+      ))}
+      <h3 style={{ marginTop: 8 }}>전체 대화</h3>
+      {list.slice(2).map(c => (
+        <div key={c.id} className="contact" onClick={() => onSelect(c.id)}>
+          <div className="avatar" style={{ background: "#fff" }}>{c.emoji}</div>
+          <div className="meta">
+            <span className="name">{c.name}</span>
+            <span className="preview">{c.preview}</span>
+          </div>
+          {c.unread ? <span className="badge">{c.unread}</span> : null}
+        </div>
+      ))}
+      <div className="mood-panel">
+        <div className="row">
+          <div className="avatar" style={{ background: "var(--pink-soft)" }}>{tweaks.myEmoji}</div>
+          <div>
+            <div className="nm">{tweaks.myName}</div>
+            <div className="st">⚡ 업무 모드 ON</div>
+          </div>
+        </div>
+        <div className="ascii-bar" style={{ marginTop: 6 }}>HP ▮▮▮▮▮▯▯▯▯▯ 50%</div>
+        <div className="ascii-bar">MP ▮▮▮▮▮▮▮▯▯▯ 70%</div>
+      </div>
+    </aside>
+  );
+}
+
+// ---- Chat panel ----
+function ChatPanel({ tweaks, onClockOut, onReportSent, onOpenSettings }) {
+  const todayLabel = useMemo(() => todayKR(), []);
+  const [messages, setMessages] = useState([
+    { id: 1, kind: "system", text: `─── ${todayLabel} ───` },
+    { id: 2, from: "boss",   kind: "text", text: `안녕하세요 ${tweaks.myName}님~ 오늘도 화이팅입니다 ☕`, time: "오전 9:02" },
+    { id: 3, from: "boss",   kind: "text", text: "퇴근 전에 오늘 한 일들 간단히 보고 부탁드려요!", time: "오후 5:48" },
+  ]);
+  const [todos, setTodos] = useState([
+    { id: 1, text: "랜딩페이지 와이어프레임 v2 수정", done: true },
+    { id: 2, text: "디자인 시스템 컬러 토큰 정리",  done: true },
+    { id: 3, text: "기획팀 회의 (2시-3시)",          done: true },
+    { id: 4, text: "신입 디자이너 온보딩 문서",      done: false },
+  ]);
+  const [draft, setDraft] = useState("");
+  const [mode, setMode] = useState("report");
+  const [bossTyping, setBossTyping] = useState(false);
+  const [reportSent, setReportSent] = useState(false);
+  const [showQuick, setShowQuick] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(true);
+  const scrollRef = useRef(null);
+
+  const scrollToEnd = (smooth = false) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = scrollRef.current;
+        if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+      });
+    });
+  };
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const obs = new MutationObserver(() => scrollToEnd());
+    obs.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => scrollToEnd(true), [messages, bossTyping]);
+
+  useEffect(() => {
+    setMessages(prev => prev.map(m =>
+      m.id === 2 ? { ...m, text: `안녕하세요 ${tweaks.myName}님~ 오늘도 화이팅입니다 ☕` } : m
+    ));
+  }, [tweaks.myName]);
+
+  const addMsg = (m) => setMessages(prev => [...prev, { id: Date.now() + Math.random(), ...m }]);
+
+  const sendReport = () => {
+    if (todos.length === 0) return;
+    const totalCount = todos.length;
+    const doneCount  = todos.filter(t => t.done).length;
+    const allChecked = doneCount === totalCount;
+
+    addMsg({ from: "me", kind: "report", todos: [...todos], time: fmtTime() });
+    if (tweaks.soundOn) beep(800, 0.06, "square", 0.04);
+    setReportSent(true);
+    onReportSent && onReportSent(toDateKey(), { done: doneCount, total: totalCount });
+
+    const replies = pickBossReply({ allChecked, doneCount, totalCount });
+    let cursor = 0;
+    const fire = () => {
+      if (cursor >= replies.length) return;
+      const r = replies[cursor];
+      setBossTyping(true);
+      setTimeout(() => {
+        setBossTyping(false);
+        addMsg({ from: "boss", kind: "text", text: r.text, time: fmtTime() });
+        if (tweaks.soundOn) beep(440, 0.05, "sine", 0.04);
+        if (r.final) { setTimeout(() => onClockOut(), 700); setShowQuick(true); }
+        cursor++;
+        if (cursor < replies.length) setTimeout(fire, replies[cursor].delay);
+      }, r.delay);
+    };
+    fire();
+  };
+
+  const sendChat = () => {
+    const t = draft.trim();
+    if (!t) return;
+    addMsg({ from: "me", kind: "text", text: t, time: fmtTime() });
+    if (tweaks.soundOn) beep(800, 0.05, "square", 0.04);
+    setDraft(""); setShowQuick(false);
+  };
+
+  const toggleTodo = (id) => {
+    setTodos(ts => ts.map(t => t.id === id ? { ...t, done: !t.done } : t));
+    if (tweaks.soundOn) beep(700, 0.04, "square", 0.03);
+  };
+  const removeTodo = (id)         => setTodos(ts => ts.filter(t => t.id !== id));
+  const editTodo   = (id, text)   => setTodos(ts => ts.map(t => t.id === id ? { ...t, text } : t));
+  const addTodo    = ()           => setTodos(ts => [...ts, { id: Date.now(), text: "", done: false }]);
+
+  return (
+    <div className="chat-panel">
+      <div className="chat-header">
+        <div className="avatar" style={{ background: "var(--peach-soft)", width: 46, height: 46, fontSize: 26 }}>
+          {tweaks.bossEmoji}
+        </div>
+        <div className="title-info">
+          <b>{tweaks.boss}</b>
+          <small>● 온라인 · 마지막 활동 방금 전</small>
+        </div>
+        <div className="actions">
+          <button className="icon-btn" title="검색">⌕</button>
+          <button className="icon-btn" title="알림">♪</button>
+          <button className="icon-btn" title="설정" onClick={onOpenSettings}>⚙</button>
+        </div>
+      </div>
+
+      <div className="chat-scroll" ref={scrollRef}>
+        {messages.map(m => {
+          if (m.kind === "system") {
+            return <div key={m.id} className="day-divider">{m.text}</div>;
+          }
+          if (m.kind === "report") {
+            return (
+              <div key={m.id} className="msg-row me">
+                <div className="bubble-wrap">
+                  <div className="bubble report">
+                    <div className="rh">
+                      <span>📋 오늘 업무 보고</span>
+                      <span>{todayLabel.slice(5)}</span>
+                    </div>
+                    <ul>
+                      {m.todos.map(t => (
+                        <li key={t.id} style={{ textDecoration: t.done ? "line-through" : "none", color: t.done ? "var(--ink-soft)" : "var(--ink)" }}>
+                          {t.done ? "☑ " : "☐ "}{t.text}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="msg-meta end">
+                    <span className="read-flag">읽음</span>
+                    <span className="timestamp">{m.time}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          const isMe = m.from === "me";
+          return (
+            <div key={m.id} className={`msg-row ${isMe ? "me" : ""}`}>
+              {!isMe && <div className="avatar-sm">{tweaks.bossEmoji}</div>}
+              <div className="bubble-wrap">
+                {!isMe && <span className="msg-author">{tweaks.boss}</span>}
+                <div className={`bubble ${isMe ? "me" : "boss"}`}>{m.text}</div>
+                <div className={`msg-meta ${isMe ? "end" : ""}`}>
+                  {isMe && <span className="read-flag">읽음</span>}
+                  <span className="timestamp">{m.time}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {bossTyping && (
+          <div className="msg-row">
+            <div className="avatar-sm">{tweaks.bossEmoji}</div>
+            <div className="bubble boss" style={{ padding: 0 }}>
+              <span className="typing"><i /><i /><i /></span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="composer">
+        <div className="toolbar">
+          <span
+            className="tab-pill"
+            style={{ background: mode === "report" ? "var(--mint)" : "#fff", color: mode === "report" ? "#fff" : "var(--ink)", textShadow: mode === "report" ? "1px 1px 0 var(--ink)" : "none" }}
+            onClick={() => setMode("report")}
+          >📋 업무 보고</span>
+          <span className={`tab-pill ${mode === "chat" ? "active" : ""}`} onClick={() => setMode("chat")}>💬 일반 메시지</span>
+          <button className="icon-btn" style={{ marginLeft: "auto" }} title={composerOpen ? "입력창 접기" : "입력창 펼치기"} onClick={() => setComposerOpen(o => !o)}>
+            {composerOpen ? "▾" : "▴"}
+          </button>
+        </div>
+
+        {composerOpen && (mode === "report" ? (
+          <div className="report-builder">
+            <header>
+              <b>📋 오늘 한 일 체크리스트</b>
+              <span className="small-cap">{todos.filter(t => t.done).length} / {todos.length} 완료</span>
+            </header>
+            {todos.map(t => (
+              <div key={t.id} className="todo-item">
+                <span className={`check ${t.done ? "on" : ""}`} onClick={() => toggleTodo(t.id)}>{t.done ? "✓" : ""}</span>
+                <input type="text" value={t.text} placeholder="할 일을 입력하세요..."
+                       onChange={(e) => editTodo(t.id, e.target.value)} />
+                <button className="x-btn" onClick={() => removeTodo(t.id)}>✕</button>
+              </div>
+            ))}
+            <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+              <button className="btn" onClick={addTodo} style={{ flex: 1 }}>+ 항목 추가</button>
+              <button className="btn btn-pink" onClick={sendReport} style={{ flex: 1.4 }} disabled={reportSent}>
+                {reportSent ? "보고 완료 ✓" : "▶ 보고 전송"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {showQuick && (
+              <div className="quick-reply">
+                {QUICK_REPLIES.map(q => (
+                  <button key={q} onClick={() => { setDraft(q); setTimeout(sendChat, 50); }}>{q}</button>
+                ))}
+              </div>
+            )}
+            <div className="composer-row">
+              <textarea
+                value={draft}
+                placeholder="메시지를 입력하세요..."
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } }}
+              />
+              <button className="btn btn-pink" onClick={sendChat}>SEND</button>
+            </div>
+          </>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---- Clock-out modal ----
+function ClockOutModal({ onClose, tweaks }) {
+  const [confetti, setConfetti] = useState([]);
+  useEffect(() => {
+    setConfetti(Array.from({ length: 36 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      delay: Math.random() * 0.6,
+      bg: ["#ff7ec5", "#ffd86a", "#9b7eff", "#5dc78e", "#ff9c5d"][i % 5],
+      rot: Math.random() * 360,
+    })));
+    if (tweaks.soundOn) {
+      [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => beep(f, 0.12, "square", 0.05), i * 130));
+    }
+  }, []);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      {confetti.map(c => (
+        <div key={c.id} className="confetti"
+             style={{ left: `${c.left}%`, animationDelay: `${c.delay}s`, background: c.bg, transform: `rotate(${c.rot}deg)` }} />
+      ))}
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="titlebar tb-pink">
+          <span className="title">★ 퇴근 승인 시스템 ★</span>
+          <div className="winbtns"><span onClick={onClose}>×</span></div>
+        </div>
+        <div style={{ padding: "10px 18px 22px", textAlign: "center" }}>
+          <div className="ascii-bar" style={{ textAlign: "left" }}>
+            &gt; loading.exe<br />
+            &gt; {tweaks.boss} 승인 중 ▮▮▮▮▮▮▮▮▮▮ 100%<br />
+            &gt; status: APPROVED ✓
+          </div>
+          <div className="stamp">
+            <div>
+              <div className="big">퇴 근</div>
+              <div className="sm">CLOCK OUT</div>
+              <div className="sm" style={{ marginTop: 4, opacity: 0.7 }}>{todayKR()}</div>
+            </div>
+          </div>
+          <p style={{ margin: "4px 0 14px", fontFamily: "var(--sys-font)", fontSize: 16 }}>
+            오늘도 수고하셨어요!<br />
+            <span style={{ color: "var(--ink-soft)" }}>이제 집에 갈 시간입니다 🏠</span>
+          </p>
+          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+            <button className="btn btn-mint" onClick={onClose}>CLOSE</button>
+            <button className="btn btn-pink" onClick={() => { onClose(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>HOME ⌂</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- Settings modal ----
+function SettingsModal({ tweaks, setTweak, onClose }) {
+  const [myName,    setMyName]    = useState(tweaks.myName);
+  const [myEmoji,   setMyEmoji]   = useState(tweaks.myEmoji);
+  const [boss,      setBoss]      = useState(tweaks.boss);
+  const [bossEmoji, setBossEmoji] = useState(tweaks.bossEmoji);
+
+  const save = () => { setTweak({ myName, myEmoji, boss, bossEmoji }); onClose(); };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="titlebar tb-lilac">
+          <span className="title">⚙ 프로필 설정</span>
+          <div className="winbtns"><span onClick={onClose}>×</span></div>
+        </div>
+        <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
+          <div style={{ background: "var(--lilac-soft)", border: "2px solid var(--ink)", borderRadius: 10, padding: "12px 14px" }}>
+            <div style={{ fontFamily: "var(--sys-font)", fontSize: 12, color: "var(--ink-soft)", marginBottom: 8 }}>내 프로필</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input className="settings-emoji" value={myEmoji}  onChange={e => setMyEmoji(e.target.value)}  maxLength={2} />
+              <input className="settings-field" value={myName}   onChange={e => setMyName(e.target.value)}   placeholder="내 이름" />
+            </div>
+          </div>
+          <div style={{ background: "var(--peach-soft)", border: "2px solid var(--ink)", borderRadius: 10, padding: "12px 14px" }}>
+            <div style={{ fontFamily: "var(--sys-font)", fontSize: 12, color: "var(--ink-soft)", marginBottom: 8 }}>상사 프로필</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input className="settings-emoji" value={bossEmoji} onChange={e => setBossEmoji(e.target.value)} maxLength={2} />
+              <input className="settings-field" value={boss}      onChange={e => setBoss(e.target.value)}      placeholder="상사 이름" />
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            <button className="btn" onClick={onClose}>취소</button>
+            <button className="btn btn-lilac" onClick={save}>저장 ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- Calendar view ----
+function CalendarView({ completedDays }) {
+  const [viewDate, setViewDate] = useState(() => new Date());
+  const year  = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+  const DOW    = ["일","월","화","수","목","금","토"];
+  const todayKey = toDateKey();
+
+  const firstDOW   = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = Array(firstDOW).fill(null).concat(Array.from({ length: daysInMonth }, (_, i) => i + 1));
+
+  const totalReports = Object.keys(completedDays).length;
+  const allDoneCount = Object.values(completedDays).filter(d => d.done === d.total && d.total > 0).length;
+
+  return (
+    <div className="cal-wrap">
+      <div className="cal-nav">
+        <button className="btn" onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>◀</button>
+        <span className="cal-title">{year}년 {MONTHS[month]}</span>
+        <button className="btn" onClick={() => setViewDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>▶</button>
+      </div>
+
+      {totalReports > 0 && (
+        <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+          <span style={{ fontFamily: "var(--sys-font)", fontSize: 12, background: "var(--mint-soft)", border: "1.5px solid var(--ink)", borderRadius: 999, padding: "3px 10px" }}>
+            📋 총 {totalReports}일 보고
+          </span>
+          <span style={{ fontFamily: "var(--sys-font)", fontSize: 12, background: "var(--pink-soft)", border: "1.5px solid var(--ink)", borderRadius: 999, padding: "3px 10px" }}>
+            ✓ {allDoneCount}일 전체 완료
+          </span>
+        </div>
+      )}
+
+      <div className="cal-grid" style={{ marginBottom: 5 }}>
+        {DOW.map((d, i) => <div key={d} className={`cal-dow${i === 0 ? " sun" : ""}`}>{d}</div>)}
+      </div>
+      <div className="cal-grid">
+        {cells.map((day, i) => {
+          if (!day) return <div key={`e${i}`} className="cal-cell empty" />;
+          const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const report  = completedDays[dateKey];
+          const isToday  = dateKey === todayKey;
+          const allDone  = report && report.done === report.total && report.total > 0;
+          const partDone = report && report.done > 0 && !allDone;
+
+          let cls = "cal-cell";
+          if (allDone)  cls += " done-all";
+          else if (partDone) cls += " done-part";
+          if (isToday)  cls += " today";
+
+          return (
+            <div key={day} className={cls}>
+              <span className="cal-day-num">{day}</span>
+              {report   && <span className="cal-stat">{report.done}/{report.total}</span>}
+              {allDone  && <span className="cal-icon">✓</span>}
+              {partDone && <span className="cal-icon">◑</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="cal-legend">
+        <span className="cal-legend-item">
+          <span className="cal-legend-swatch" style={{ background: "linear-gradient(180deg,#d8f0a8,var(--mint))", border: "1.5px solid var(--ink)" }} />
+          전체 완료
+        </span>
+        <span className="cal-legend-item">
+          <span className="cal-legend-swatch" style={{ background: "linear-gradient(180deg,#fff7c8,var(--yellow))", border: "1.5px solid var(--ink)" }} />
+          부분 완료
+        </span>
+        <span className="cal-legend-item">
+          <span className="cal-legend-swatch" style={{ background: "var(--pink-soft)", border: "1.5px solid var(--pink-deep)" }} />
+          오늘
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ---- App ----
+function App() {
+  const [tweaks, setTweak]           = useTweaks(TWEAK_DEFAULTS);
+  const [activeId, setActiveId]       = useState("boss");
+  const [showModal, setShowModal]     = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [activeTab, setActiveTab]     = useState("messenger");
+  const [completedDays, setCompletedDays] = useState({});
+
+  const handleReportSent = (dateKey, data) =>
+    setCompletedDays(prev => ({ ...prev, [dateKey]: data }));
+
+  const tone = THEMES[tweaks.theme]?.titlebar ?? "sky";
+
+  return (
+    <div className="app-stage">
+      <Window tone={tone} title="messenger ─ 업무 보고" withTraffic style={{ width: "min(960px, calc(100vw - 32px))" }}>
+        <div className="app-frame">
+          <div className="app-tabs">
+            <span className={`tab-pill ${activeTab === "messenger" ? "active" : ""}`} onClick={() => setActiveTab("messenger")}>💬 메신저</span>
+            <span className={`tab-pill ${activeTab === "calendar"  ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>📅 캘린더</span>
+          </div>
+          {activeTab === "messenger" ? (
+            <div className="app-content">
+              <Sidebar tweaks={tweaks} activeId={activeId} onSelect={setActiveId} />
+              <ChatPanel tweaks={tweaks} onClockOut={() => setShowModal(true)} onReportSent={handleReportSent} onOpenSettings={() => setShowSettings(true)} />
+            </div>
+          ) : (
+            <CalendarView completedDays={completedDays} />
+          )}
+        </div>
+        {tweaks.scanlines && <div className="crt-overlay" />}
+      </Window>
+
+      <div style={{ width: "min(960px, calc(100vw - 32px))", display: "flex", gap: 12, alignItems: "center" }}>
+        <div className="heart-folder-wrap" style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <div className="heart-folder" title="my docs" />
+          <div>
+            <div className="small-cap">★ TIP ★</div>
+            <div style={{ fontFamily: "var(--sys-font)", fontSize: 14, color: "var(--ink-soft)" }}>
+              할 일을 체크하고 [▶ 보고 전송]을 누르세요
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="taskbar">
+        <button className="start-btn">
+          <span style={{ display: "inline-block", width: 10, height: 10, background: "var(--pink-deep)", border: "1.5px solid var(--ink)", borderRadius: 2 }} />
+          Start
+        </button>
+        <span className={`task-pill ${activeTab === "messenger" ? "active" : ""}`} style={{ cursor: "pointer" }} onClick={() => setActiveTab("messenger")}>
+          <span style={{ display: "inline-block", width: 8, height: 8, background: "var(--pink)", borderRadius: 999, border: "1px solid var(--ink)" }} />
+          messenger
+        </span>
+        <span className="task-pill" style={{ cursor: "pointer" }}>memo.txt</span>
+        <span className={`task-pill ${activeTab === "calendar" ? "active" : ""}`} style={{ cursor: "pointer" }} onClick={() => setActiveTab("calendar")}>calendar</span>
+        <Clock />
+      </div>
+
+      {showModal    && <ClockOutModal onClose={() => setShowModal(false)} tweaks={tweaks} />}
+      {showSettings && <SettingsModal tweaks={tweaks} setTweak={setTweak} onClose={() => setShowSettings(false)} />}
+
+      <TweaksPanel>
+        <TweakSection label="Characters" />
+        <TweakText label="My name"   value={tweaks.myName}   onChange={v => setTweak("myName", v)} />
+        <TweakText label="My emoji"  value={tweaks.myEmoji}  onChange={v => setTweak("myEmoji", v)} />
+        <TweakText label="Boss name" value={tweaks.boss}     onChange={v => setTweak("boss", v)} />
+        <TweakText label="Boss emoji" value={tweaks.bossEmoji} onChange={v => setTweak("bossEmoji", v)} />
+        <TweakSection label="Theme" />
+        <TweakRadio label="Window color" value={tweaks.theme}
+          options={["sky","mint","pink","lilac","peach"]}
+          onChange={v => setTweak("theme", v)} />
+        <TweakToggle label="CRT scanlines" value={tweaks.scanlines} onChange={v => setTweak("scanlines", v)} />
+        <TweakToggle label="8-bit sound FX" value={tweaks.soundOn} onChange={v => setTweak("soundOn", v)} />
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
